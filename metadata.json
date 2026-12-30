@@ -1,0 +1,6 @@
+{
+  "name": "For Hilu Only",
+  "description": "A private, intelligent menstrual health and wellness sanctuary with personalized cycle predictions, daily morning and evening check-ins, insights, journaling, and monthly reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

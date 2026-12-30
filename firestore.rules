@@ -1,0 +1,336 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isIsoDate(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isOptionalIsoDate(val) {
+      return val is string && val.size() <= 10 && val.matches('^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isTimeHHMM(val) {
+      return val is string && val.size() == 5 && val.matches('^[0-2][0-9]:[0-5][0-9]$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidBoundedList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 60));
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isValidString(data.displayName, 1, 60)
+        && isValidString(data.preferredGreeting, 0, 120)
+        && data.initialCycleLength is number && data.initialCycleLength >= 18 && data.initialCycleLength <= 60
+        && data.initialPeriodDuration is number && data.initialPeriodDuration >= 1 && data.initialPeriodDuration <= 14
+        && isOptionalIsoDate(data.lastPeriodDate)
+        && data.theme in ['light', 'dark']
+        && (!('wallpaperId' in data) || data.wallpaperId in ['none', 'botanical', 'morning', 'evening', 'journal', 'lavender-mist', 'rose-silk', 'warm-dusk', 'custom'])
+        && (!('accentPalette' in data) || data.accentPalette in ['plum', 'lavender', 'blush', 'sage'])
+        && (!('cardStyle' in data) || data.cardStyle in ['solid', 'glass'])
+        && (!('wallpaperOverlay' in data) || data.wallpaperOverlay in ['soft', 'balanced', 'deep'])
+        && data.dateFormat in ['MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD']
+        && data.hydrationGoal is number && data.hydrationGoal >= 1 && data.hydrationGoal <= 20
+        && data.privacyLockNotice is bool
+        && data.hidePreviewDetails is bool
+        && data.onboardingCompleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotificationPrefs(data, userId) {
+      return data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.enabled is bool
+        && data.morningCheckIn is bool
+        && isTimeHHMM(data.morningTime)
+        && data.eveningCheckIn is bool
+        && isTimeHHMM(data.eveningTime)
+        && data.periodApproaching is bool
+        && data.periodApproachingDays is number && data.periodApproachingDays >= 1 && data.periodApproachingDays <= 10
+        && data.periodStarting is bool
+        && data.hydrationReminder is bool
+        && data.hydrationIntervalHours is number && data.hydrationIntervalHours >= 1 && data.hydrationIntervalHours <= 12
+        && data.wellnessReminder is bool
+        && data.medicationReminder is bool
+        && isTimeHHMM(data.medicationTime)
+        && data.selfCareReminder is bool
+        && data.discreetLockScreen is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCycle(data, userId) {
+      return data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isIsoDate(data.startDate)
+        && isOptionalIsoDate(data.endDate)
+        && data.flowSummary in ['spotting', 'light', 'medium', 'heavy']
+        && isValidString(data.notes, 0, 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyLog(data, userId) {
+      return data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isIsoDate(data.date)
+        && data.bleeding in ['none', 'spotting', 'light', 'medium', 'heavy']
+        && data.painLevel is number && data.painLevel >= 0 && data.painLevel <= 10
+        && isValidBoundedList(data.symptoms, 16)
+        && isValidString(data.mood, 0, 40)
+        && data.sleepQuality is number && data.sleepQuality >= 0 && data.sleepQuality <= 5
+        && data.energyLevel is number && data.energyLevel >= 0 && data.energyLevel <= 5
+        && data.appetite in ['', 'low', 'normal', 'increased', 'cravings']
+        && data.hydrationGlasses is number && data.hydrationGlasses >= 0 && data.hydrationGlasses <= 25
+        && isValidString(data.notes, 0, 1500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCheckIn(data, userId) {
+      return data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isIsoDate(data.date)
+        && data.type in ['morning', 'evening']
+        && isValidString(data.sleepOrDay, 0, 60)
+        && isValidString(data.energy, 0, 60)
+        && isValidString(data.mood, 0, 60)
+        && isValidString(data.pain, 0, 100)
+        && isValidString(data.bodyChanges, 0, 200)
+        && isValidString(data.appetiteOrTiredness, 0, 80)
+        && isValidString(data.note, 0, 1500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJournalEntry(data, userId) {
+      return data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isIsoDate(data.date)
+        && isValidString(data.title, 0, 120)
+        && isValidString(data.body, 0, 6000)
+        && isValidString(data.mood, 0, 40)
+        && data.isFavorite is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrediction(data, userId) {
+      return data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isOptionalIsoDate(data.nextPeriodStart)
+        && isOptionalIsoDate(data.nextPeriodRangeStart)
+        && isOptionalIsoDate(data.nextPeriodRangeEnd)
+        && isOptionalIsoDate(data.estimatedOvulation)
+        && data.averageCycleLength is number && data.averageCycleLength >= 15 && data.averageCycleLength <= 90
+        && data.averagePeriodDuration is number && data.averagePeriodDuration >= 1 && data.averagePeriodDuration <= 15
+        && data.confidence in ['low', 'moderate', 'high']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReport(data, userId) {
+      return data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isIsoDate(data.periodKey)
+        && data.cycleDuration is number && data.cycleDuration >= 1 && data.cycleDuration <= 120
+        && data.periodDuration is number && data.periodDuration >= 1 && data.periodDuration <= 20
+        && isValidString(data.summary, 0, 2000)
+        && isValidBoundedList(data.commonSymptoms, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules (Strict PII & Health Data Isolation) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId)
+        && incoming().keys().hasAll(['ownerId', 'displayName', 'preferredGreeting', 'initialCycleLength', 'initialPeriodDuration', 'lastPeriodDate', 'theme', 'wallpaperId', 'accentPalette', 'cardStyle', 'wallpaperOverlay', 'dateFormat', 'hydrationGoal', 'privacyLockNotice', 'hidePreviewDetails', 'onboardingCompleted', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'displayName', 'preferredGreeting', 'initialCycleLength', 'initialPeriodDuration', 'lastPeriodDate', 'theme', 'wallpaperId', 'accentPalette', 'cardStyle', 'wallpaperOverlay', 'dateFormat', 'hydrationGoal', 'privacyLockNotice', 'hidePreviewDetails', 'onboardingCompleted', 'createdAt', 'updatedAt'])
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredGreeting', 'initialCycleLength', 'initialPeriodDuration', 'lastPeriodDate', 'theme', 'wallpaperId', 'accentPalette', 'cardStyle', 'wallpaperOverlay', 'dateFormat', 'hydrationGoal', 'privacyLockNotice', 'hidePreviewDetails', 'onboardingCompleted', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /settings/{settingId} {
+        allow get: if isValidId(userId) && isValidId(settingId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(settingId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'enabled', 'morningCheckIn', 'morningTime', 'eveningCheckIn', 'eveningTime', 'periodApproaching', 'periodApproachingDays', 'periodStarting', 'hydrationReminder', 'hydrationIntervalHours', 'wellnessReminder', 'medicationReminder', 'medicationTime', 'selfCareReminder', 'discreetLockScreen', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'enabled', 'morningCheckIn', 'morningTime', 'eveningCheckIn', 'eveningTime', 'periodApproaching', 'periodApproachingDays', 'periodStarting', 'hydrationReminder', 'hydrationIntervalHours', 'wellnessReminder', 'medicationReminder', 'medicationTime', 'selfCareReminder', 'discreetLockScreen', 'createdAt', 'updatedAt'])
+          && isValidNotificationPrefs(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(settingId) && isOwner(userId)
+          && isValidNotificationPrefs(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'morningCheckIn', 'morningTime', 'eveningCheckIn', 'eveningTime', 'periodApproaching', 'periodApproachingDays', 'periodStarting', 'hydrationReminder', 'hydrationIntervalHours', 'wellnessReminder', 'medicationReminder', 'medicationTime', 'selfCareReminder', 'discreetLockScreen', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(settingId) && isOwner(userId);
+      }
+
+      match /cycles/{cycleId} {
+        allow get: if isValidId(userId) && isValidId(cycleId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(cycleId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'startDate', 'endDate', 'flowSummary', 'notes', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'startDate', 'endDate', 'flowSummary', 'notes', 'createdAt', 'updatedAt'])
+          && isValidCycle(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(cycleId) && isOwner(userId)
+          && isValidCycle(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['startDate', 'endDate', 'flowSummary', 'notes', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(cycleId) && isOwner(userId);
+      }
+
+      match /dailyLogs/{dateKey} {
+        allow get: if isValidId(userId) && isValidId(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(dateKey) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'date', 'bleeding', 'painLevel', 'symptoms', 'mood', 'sleepQuality', 'energyLevel', 'appetite', 'hydrationGlasses', 'notes', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'date', 'bleeding', 'painLevel', 'symptoms', 'mood', 'sleepQuality', 'energyLevel', 'appetite', 'hydrationGlasses', 'notes', 'createdAt', 'updatedAt'])
+          && isValidDailyLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(dateKey) && isOwner(userId)
+          && isValidDailyLog(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().date == existing().date
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['bleeding', 'painLevel', 'symptoms', 'mood', 'sleepQuality', 'energyLevel', 'appetite', 'hydrationGlasses', 'notes', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(dateKey) && isOwner(userId);
+      }
+
+      match /checkIns/{checkInId} {
+        allow get: if isValidId(userId) && isValidId(checkInId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(checkInId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'date', 'type', 'sleepOrDay', 'energy', 'mood', 'pain', 'bodyChanges', 'appetiteOrTiredness', 'note', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'date', 'type', 'sleepOrDay', 'energy', 'mood', 'pain', 'bodyChanges', 'appetiteOrTiredness', 'note', 'createdAt', 'updatedAt'])
+          && isValidCheckIn(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(checkInId) && isOwner(userId)
+          && isValidCheckIn(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().date == existing().date
+          && incoming().type == existing().type
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['sleepOrDay', 'energy', 'mood', 'pain', 'bodyChanges', 'appetiteOrTiredness', 'note', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(checkInId) && isOwner(userId);
+      }
+
+      match /journal/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(entryId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'date', 'title', 'body', 'mood', 'isFavorite', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'date', 'title', 'body', 'mood', 'isFavorite', 'createdAt', 'updatedAt'])
+          && isValidJournalEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(entryId) && isOwner(userId)
+          && isValidJournalEntry(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'title', 'body', 'mood', 'isFavorite', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+      }
+
+      match /predictions/{predictionId} {
+        allow get: if isValidId(userId) && isValidId(predictionId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(predictionId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'nextPeriodStart', 'nextPeriodRangeStart', 'nextPeriodRangeEnd', 'estimatedOvulation', 'averageCycleLength', 'averagePeriodDuration', 'confidence', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'nextPeriodStart', 'nextPeriodRangeStart', 'nextPeriodRangeEnd', 'estimatedOvulation', 'averageCycleLength', 'averagePeriodDuration', 'confidence', 'createdAt', 'updatedAt'])
+          && isValidPrediction(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(predictionId) && isOwner(userId)
+          && isValidPrediction(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['nextPeriodStart', 'nextPeriodRangeStart', 'nextPeriodRangeEnd', 'estimatedOvulation', 'averageCycleLength', 'averagePeriodDuration', 'confidence', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(predictionId) && isOwner(userId);
+      }
+
+      match /reports/{reportId} {
+        allow get: if isValidId(userId) && isValidId(reportId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(reportId) && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'periodKey', 'cycleDuration', 'periodDuration', 'summary', 'commonSymptoms', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'periodKey', 'cycleDuration', 'periodDuration', 'summary', 'commonSymptoms', 'createdAt', 'updatedAt'])
+          && isValidReport(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(reportId) && isOwner(userId)
+          && isValidReport(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['periodKey', 'cycleDuration', 'periodDuration', 'summary', 'commonSymptoms', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(reportId) && isOwner(userId);
+      }
+    }
+  }
+}

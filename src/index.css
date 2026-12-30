@@ -1,0 +1,322 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-plum-950: #1a111a;
+  --color-plum-900: #251925;
+  --color-plum-800: #352434;
+  --color-plum-700: #4c334a;
+  --color-plum-600: #664563;
+  --color-plum-500: #825b7e;
+
+  --color-rose-700: #8f4a5b;
+  --color-rose-600: #a65c6e;
+  --color-rose-500: #bf7687;
+  --color-rose-400: #d196a3;
+  --color-rose-300: #e0b7c0;
+  --color-rose-200: #edd6dc;
+  --color-rose-100: #f7ebee;
+  --color-rose-50: #fcf6f7;
+
+  --color-lavender-700: #5f537a;
+  --color-lavender-600: #776a96;
+  --color-lavender-500: #9386b3;
+  --color-lavender-400: #b2a7cc;
+  --color-lavender-300: #cfc7e2;
+  --color-lavender-200: #e5e0f0;
+  --color-lavender-100: #f2eff8;
+
+  --color-sage-600: #5a7467;
+  --color-sage-500: #769485;
+  --color-sage-100: #ebf2ee;
+
+  --color-amber-600: #9a6c49;
+  --color-amber-500: #bd8b62;
+  --color-amber-100: #f8eee5;
+}
+
+@layer base {
+  :root {
+    --surface-canvas: #faf7f5;
+    --surface-card: #ffffff;
+    --surface-card-glass: rgba(255, 255, 255, 0.78);
+    --surface-subtle: #f3edea;
+    --surface-border: rgba(53, 36, 52, 0.08);
+    --text-primary: #261a26;
+    --text-secondary: #5c4b5b;
+    --text-muted: #786777;
+    --accent-primary: #4c334a;
+    --accent-primary-hover: #352434;
+    --accent-primary-text: #ffffff;
+    --accent-rose: #a65c6e;
+    --accent-lavender: #776a96;
+  }
+
+  .dark {
+    --surface-canvas: #161016;
+    --surface-card: #211821;
+    --surface-card-glass: rgba(33, 24, 33, 0.74);
+    --surface-subtle: #2b202b;
+    --surface-border: rgba(237, 214, 220, 0.12);
+    --text-primary: #f5eef0;
+    --text-secondary: #d4c4ca;
+    --text-muted: #a6959c;
+    --accent-primary: #d196a3;
+    --accent-primary-hover: #e0b7c0;
+    --accent-primary-text: #1a111a;
+    --accent-rose: #d196a3;
+    --accent-lavender: #b2a7cc;
+  }
+
+  [data-accent="lavender"] {
+    --accent-primary: #5e4f82;
+    --accent-primary-hover: #4a3d69;
+    --accent-primary-text: #ffffff;
+    --accent-rose: #6c5d91;
+    --accent-lavender: #776a96;
+  }
+  .dark[data-accent="lavender"] {
+    --accent-primary: #c0b5dc;
+    --accent-primary-hover: #d4cce8;
+    --accent-primary-text: #1a1426;
+    --accent-rose: #c0b5dc;
+    --accent-lavender: #cfc7e2;
+  }
+
+  [data-accent="blush"] {
+    --accent-primary: #994d60;
+    --accent-primary-hover: #7f3d4e;
+    --accent-primary-text: #ffffff;
+    --accent-rose: #a65c6e;
+    --accent-lavender: #9e6b83;
+  }
+  .dark[data-accent="blush"] {
+    --accent-primary: #e0a5b3;
+    --accent-primary-hover: #ecc0cb;
+    --accent-primary-text: #261419;
+    --accent-rose: #e0a5b3;
+    --accent-lavender: #d6a4b7;
+  }
+
+  [data-accent="sage"] {
+    --accent-primary: #466355;
+    --accent-primary-hover: #374f44;
+    --accent-primary-text: #ffffff;
+    --accent-rose: #506f60;
+    --accent-lavender: #617d70;
+  }
+  .dark[data-accent="sage"] {
+    --accent-primary: #a8c6b7;
+    --accent-primary-hover: #bed6ca;
+    --accent-primary-text: #131d18;
+    --accent-rose: #a8c6b7;
+    --accent-lavender: #b4cec1;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    letter-spacing: 0.01em;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-rose);
+    outline-offset: 2px;
+  }
+}
+
+.accent-btn {
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-text);
+  transition: background-color 160ms ease, opacity 160ms ease;
+}
+.accent-btn:hover {
+  background-color: var(--accent-primary-hover);
+}
+
+.accent-text {
+  color: var(--accent-rose);
+}
+
+.accent-border {
+  border-color: var(--accent-rose);
+}
+
+html[data-card-style="glass"] main [class*="bg-[var(--surface-card)]"] {
+  background-color: var(--surface-card-glass);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+html[data-card-style="glass"] header {
+  background-color: rgba(250, 247, 245, 0.72);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+html.dark[data-card-style="glass"] header {
+  background-color: rgba(22, 16, 22, 0.7);
+}
+
+html[data-card-style="glass"] nav[aria-label="Mobile navigation"] {
+  background-color: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+html.dark[data-card-style="glass"] nav[aria-label="Mobile navigation"] {
+  background-color: rgba(33, 24, 33, 0.78);
+}
+
+.wp-lavender-mist {
+  background:
+    radial-gradient(at 15% 15%, #e8e1f6 0%, transparent 55%),
+    radial-gradient(at 85% 20%, #f6e1e9 0%, transparent 52%),
+    radial-gradient(at 50% 88%, #dfecf0 0%, #faf7f5 72%);
+}
+.dark .wp-lavender-mist {
+  background:
+    radial-gradient(at 15% 15%, #34294a 0%, transparent 55%),
+    radial-gradient(at 85% 20%, #402431 0%, transparent 52%),
+    radial-gradient(at 50% 88%, #1e2a33 0%, #161016 74%);
+}
+
+.wp-rose-silk {
+  background:
+    radial-gradient(at 20% 10%, #f6dce3 0%, transparent 54%),
+    radial-gradient(at 80% 30%, #f7ebdf 0%, transparent 52%),
+    radial-gradient(at 45% 90%, #ebdce9 0%, #faf7f5 72%);
+}
+.dark .wp-rose-silk {
+  background:
+    radial-gradient(at 20% 10%, #4a2430 0%, transparent 54%),
+    radial-gradient(at 80% 30%, #3d2823 0%, transparent 52%),
+    radial-gradient(at 45% 90%, #2f1e2e 0%, #161016 74%);
+}
+
+.wp-warm-dusk {
+  background:
+    radial-gradient(at 15% 20%, #f4e2d1 0%, transparent 55%),
+    radial-gradient(at 82% 18%, #e5dcf0 0%, transparent 52%),
+    radial-gradient(at 55% 85%, #deebe4 0%, #faf7f5 72%);
+}
+.dark .wp-warm-dusk {
+  background:
+    radial-gradient(at 15% 20%, #3f2d21 0%, transparent 55%),
+    radial-gradient(at 82% 18%, #2e2440 0%, transparent 52%),
+    radial-gradient(at 55% 85%, #1d2d27 0%, #161016 74%);
+}
+
+.wp-preview-none {
+  background: linear-gradient(135deg, #faf7f5 0%, #efe6e1 100%);
+}
+.dark .wp-preview-none {
+  background: linear-gradient(135deg, #1a121a 0%, #291e29 100%);
+}
+
+.wp-preview-lavender-mist {
+  background:
+    radial-gradient(at 20% 20%, #d5cae9 0%, transparent 55%),
+    radial-gradient(at 85% 25%, #efd0dc 0%, transparent 55%),
+    linear-gradient(160deg, #f3eef9 0%, #e1ecee 100%);
+}
+
+.wp-preview-rose-silk {
+  background:
+    radial-gradient(at 20% 15%, #eac3cd 0%, transparent 55%),
+    radial-gradient(at 80% 35%, #f0dcc9 0%, transparent 55%),
+    linear-gradient(160deg, #f9edf0 0%, #e7d6e5 100%);
+}
+
+.wp-preview-warm-dusk {
+  background:
+    radial-gradient(at 20% 20%, #e8ccb4 0%, transparent 55%),
+    radial-gradient(at 80% 25%, #d3c6e4 0%, transparent 55%),
+    linear-gradient(160deg, #f6ece3 0%, #d8e6de 100%);
+}
+
+.swatch-plum {
+  background-color: #4c334a;
+}
+.dark .swatch-plum {
+  background-color: #d196a3;
+}
+.swatch-lavender {
+  background-color: #6c5d91;
+}
+.dark .swatch-lavender {
+  background-color: #c0b5dc;
+}
+.swatch-blush {
+  background-color: #9e5365;
+}
+.dark .swatch-blush {
+  background-color: #e0a5b3;
+}
+.swatch-sage {
+  background-color: #4e6c5e;
+}
+.dark .swatch-sage {
+  background-color: #a8c6b7;
+}
+
+.tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+.font-display {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInSoft 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in {
+    animation: none;
+  }
+}

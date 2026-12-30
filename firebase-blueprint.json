@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user preferences and cycle configuration for a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "preferredGreeting": { "type": "string", "maxLength": 120 },
+        "initialCycleLength": { "type": "number" },
+        "initialPeriodDuration": { "type": "number" },
+        "lastPeriodDate": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "wallpaperId": { "type": "string", "enum": ["none", "botanical", "morning", "evening", "journal", "lavender-mist", "rose-silk", "warm-dusk", "custom"] },
+        "accentPalette": { "type": "string", "enum": ["plum", "lavender", "blush", "sage"] },
+        "cardStyle": { "type": "string", "enum": ["solid", "glass"] },
+        "wallpaperOverlay": { "type": "string", "enum": ["soft", "balanced", "deep"] },
+        "dateFormat": { "type": "string", "enum": ["MM/DD/YYYY", "DD/MM/YYYY", "YYYY-MM-DD"] },
+        "hydrationGoal": { "type": "number" },
+        "privacyLockNotice": { "type": "boolean" },
+        "hidePreviewDetails": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "initialCycleLength", "initialPeriodDuration", "theme", "wallpaperId", "accentPalette", "cardStyle", "wallpaperOverlay", "dateFormat", "hydrationGoal", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "NotificationPreferences": {
+      "title": "Notification Preferences",
+      "description": "Reminder schedules and privacy toggles for wellness notifications.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "enabled": { "type": "boolean" },
+        "morningCheckIn": { "type": "boolean" },
+        "morningTime": { "type": "string", "maxLength": 5, "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+        "eveningCheckIn": { "type": "boolean" },
+        "eveningTime": { "type": "string", "maxLength": 5, "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+        "periodApproaching": { "type": "boolean" },
+        "periodApproachingDays": { "type": "number" },
+        "periodStarting": { "type": "boolean" },
+        "hydrationReminder": { "type": "boolean" },
+        "hydrationIntervalHours": { "type": "number" },
+        "wellnessReminder": { "type": "boolean" },
+        "medicationReminder": { "type": "boolean" },
+        "medicationTime": { "type": "string", "maxLength": 5, "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+        "selfCareReminder": { "type": "boolean" },
+        "discreetLockScreen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "enabled", "morningCheckIn", "morningTime", "eveningCheckIn", "eveningTime", "periodApproaching", "periodApproachingDays", "periodStarting", "hydrationReminder", "hydrationIntervalHours", "wellnessReminder", "medicationReminder", "medicationTime", "selfCareReminder", "discreetLockScreen", "createdAt", "updatedAt"]
+    },
+    "MenstrualCycle": {
+      "title": "Menstrual Cycle",
+      "description": "Confirmed menstrual period record with start and optional end date.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "startDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "endDate": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "flowSummary": { "type": "string", "enum": ["spotting", "light", "medium", "heavy"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "startDate", "endDate", "flowSummary", "notes", "createdAt", "updatedAt"]
+    },
+    "DailyLog": {
+      "title": "Daily Log",
+      "description": "Daily bleeding intensity, physical symptoms, pain, sleep, energy, mood, and hydration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "bleeding": { "type": "string", "enum": ["none", "spotting", "light", "medium", "heavy"] },
+        "painLevel": { "type": "number" },
+        "symptoms": { "type": "array", "description": "Up to 16 selected symptom labels." },
+        "mood": { "type": "string", "maxLength": 40 },
+        "sleepQuality": { "type": "number" },
+        "energyLevel": { "type": "number" },
+        "appetite": { "type": "string", "enum": ["", "low", "normal", "increased", "cravings"] },
+        "hydrationGlasses": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "bleeding", "painLevel", "symptoms", "mood", "sleepQuality", "energyLevel", "appetite", "hydrationGlasses", "notes", "createdAt", "updatedAt"]
+    },
+    "DailyCheckIn": {
+      "title": "Daily Check-In",
+      "description": "Morning or evening conversational wellness check-in response.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "type": { "type": "string", "enum": ["morning", "evening"] },
+        "sleepOrDay": { "type": "string", "maxLength": 60 },
+        "energy": { "type": "string", "maxLength": 60 },
+        "mood": { "type": "string", "maxLength": 60 },
+        "pain": { "type": "string", "maxLength": 100 },
+        "bodyChanges": { "type": "string", "maxLength": 200 },
+        "appetiteOrTiredness": { "type": "string", "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "type", "sleepOrDay", "energy", "mood", "pain", "bodyChanges", "appetiteOrTiredness", "note", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "Journal Entry",
+      "description": "Personal private diary entry with mood and favorite marker.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 6000 },
+        "mood": { "type": "string", "maxLength": 40 },
+        "isFavorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "title", "body", "mood", "isFavorite", "createdAt", "updatedAt"]
+    },
+    "PredictionSnapshot": {
+      "title": "Prediction Snapshot",
+      "description": "Persisted computed prediction snapshot derived from confirmed cycles.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nextPeriodStart": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "nextPeriodRangeStart": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "nextPeriodRangeEnd": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "estimatedOvulation": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "averageCycleLength": { "type": "number" },
+        "averagePeriodDuration": { "type": "number" },
+        "confidence": { "type": "string", "enum": ["low", "moderate", "high"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "nextPeriodStart", "nextPeriodRangeStart", "nextPeriodRangeEnd", "estimatedOvulation", "averageCycleLength", "averagePeriodDuration", "confidence", "createdAt", "updatedAt"]
+    },
+    "MonthlyReport": {
+      "title": "Monthly Report",
+      "description": "Generated summary for a completed or active menstrual cycle.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "periodKey": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "cycleDuration": { "type": "number" },
+        "periodDuration": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "commonSymptoms": { "type": "array", "description": "Up to 10 recurring symptoms." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "periodKey", "cycleDuration", "periodDuration", "summary", "commonSymptoms", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private user profile and cycle configuration owned exclusively by userId."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "NotificationPreferences" },
+      "description": "Notification reminder settings owned exclusively by userId."
+    },
+    "/users/{userId}/cycles/{cycleId}": {
+      "schema": { "$ref": "MenstrualCycle" },
+      "description": "Confirmed menstrual period history records owned exclusively by userId."
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "DailyLog" },
+      "description": "Daily physical symptoms, mood, flow, and hydration records owned exclusively by userId."
+    },
+    "/users/{userId}/checkIns/{checkInId}": {
+      "schema": { "$ref": "DailyCheckIn" },
+      "description": "Daily morning and evening check-in entries owned exclusively by userId."
+    },
+    "/users/{userId}/journal/{entryId}": {
+      "schema": { "$ref": "JournalEntry" },
+      "description": "Private diary entries owned exclusively by userId."
+    },
+    "/users/{userId}/predictions/{predictionId}": {
+      "schema": { "$ref": "PredictionSnapshot" },
+      "description": "Computed prediction snapshot records owned exclusively by userId."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "MonthlyReport" },
+      "description": "Monthly cycle summary reports owned exclusively by userId."
+    }
+  }
+}

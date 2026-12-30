@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" shape-rendering="geometricPrecision">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3c293b" />
+      <stop offset="1" stop-color="#221622" />
+    </linearGradient>
+    <linearGradient id="ringAccent" x1="256" y1="96" x2="416" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5e3e8" />
+      <stop offset="1" stop-color="#c98697" />
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed background for Android adaptive maskable icons (no rounded corners so OS masks cleanly) -->
+  <rect x="0" y="0" width="512" height="512" fill="url(#bgGrad)" />
+  <!-- Emblem strictly inside central 68% safe zone (16% padding on all 4 edges) -->
+  <g transform="translate(256 256) scale(0.68) translate(-256 -256)">
+    <circle cx="256" cy="256" r="148" fill="none" stroke="#9386b3" stroke-width="16" stroke-opacity="0.32" />
+    <path d="M 256 108 A 148 148 0 0 1 395 206" fill="none" stroke="url(#ringAccent)" stroke-width="20" stroke-linecap="round" />
+    <path d="M 395 306 A 148 148 0 0 1 256 404" fill="none" stroke="#789c8a" stroke-width="16" stroke-linecap="round" />
+    <path d="M 117 206 A 148 148 0 0 1 224 111" fill="none" stroke="#c7956d" stroke-width="16" stroke-linecap="round" stroke-opacity="0.78" />
+    <circle cx="256" cy="108" r="20" fill="#2b1d2b" />
+    <circle cx="256" cy="108" r="11" fill="#faf7f5" />
+    <path d="M 256 320 L 246 311 C 204 274 176 250 176 218 C 176 193 196 174 220 174 C 235 174 249 182 256 193 C 263 182 277 174 292 174 C 316 174 336 193 336 218 C 336 250 308 274 266 311 Z" fill="none" stroke="#f5e3e8" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="256" cy="240" r="9" fill="#d196a3" />
+  </g>
+</svg>

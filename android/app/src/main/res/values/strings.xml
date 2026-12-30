@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">For Hilu Only</string>
+    <string name="title_activity_main">For Hilu Only</string>
+    <string name="package_name">com.forhilu.only</string>
+    <string name="custom_url_scheme">com.forhilu.only</string>
+</resources>

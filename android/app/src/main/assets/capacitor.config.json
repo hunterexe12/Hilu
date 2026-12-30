@@ -1,0 +1,16 @@
+{
+	"appId": "com.forhilu.only",
+	"appName": "For Hilu Only",
+	"webDir": "dist",
+	"backgroundColor": "#faf7f5",
+	"server": {
+		"androidScheme": "https",
+		"cleartext": false
+	},
+	"android": {
+		"backgroundColor": "#faf7f5",
+		"allowMixedContent": false,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": false
+	}
+}
